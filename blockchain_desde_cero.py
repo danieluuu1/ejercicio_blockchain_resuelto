@@ -9,8 +9,8 @@ class BloqueBase:
         self.hash = self.calcular_hash()
 
     def calcular_hash(self):
-        # TODO: serializa las transacciones y el indice, y retorna el SHA-256 en hexadecimal.
-        pass
+        contenido = json.dumps(self.transacciones, sort_keys=True) + str(self.indice)
+        return hashlib.sha256(contenido.encode()).hexdigest()
 
 
 class BloqueEncadenado:
@@ -35,8 +35,10 @@ class Blockchain:
         self.cadena.append(bloque_genesis)
 
     def añadir_bloque(self, transacciones):
-        # TODO: obtiene el hash del ultimo bloque y agrega un nuevo bloque encadenado.
-        pass
+        ultimo_bloque = self.cadena[-1]
+        nuevo_indice = ultimo_bloque.indice + 1
+        nuevo_bloque = BloqueEncadenado(nuevo_indice, transacciones, ultimo_bloque.hash)
+        self.cadena.append(nuevo_bloque)
 
 
 class BloqueMinado:
@@ -52,26 +54,28 @@ class BloqueMinado:
         return hashlib.sha256(contenido_bloque.encode()).hexdigest()
 
     def minar_bloque(self, dificultad):
-        # TODO: incrementa el nonce hasta que el hash comience con la cantidad de ceros de la dificultad.
-        pass
+        objetivo = "0" * dificultad
+        while not self.hash.startswith(objetivo):
+            self.nonce += 1
+            self.hash = self.calcular_hash()
 
 
 # Zonas de prueba sugeridas
 # ---------------------------------
 # Ejercicio 1
-# bloque = BloqueBase(1, {"remitente": "Mateo", "receptor": "Anthony", "monto": 10})
-# print("Hash del bloque:", bloque.hash)
-#
+bloque = BloqueBase(1, {"remitente": "Mateo", "receptor": "Anthony", "monto": 10})
+print("Hash del bloque:", bloque.hash)
+
 # Ejercicio 2
-# mi_blockchain = Blockchain()
-# mi_blockchain.añadir_bloque({"remitente": "Marlon", "receptor": "Juan", "monto": 5})
-# print("Hash Bloque Genesis:", mi_blockchain.cadena[0].hash)
-# print("Hash Anterior en Bloque 1:", mi_blockchain.cadena[1].hash_anterior)
-#
+mi_blockchain = Blockchain()
+mi_blockchain.añadir_bloque({"remitente": "Marlon", "receptor": "Juan", "monto": 5})
+print("Hash Bloque Genesis:", mi_blockchain.cadena[0].hash)
+print("Hash Anterior en Bloque 1:", mi_blockchain.cadena[1].hash_anterior)
+
 # Ejercicio 3
-# nuevo_bloque = BloqueMinado(1, {"monto": 50}, "0000abc")
-# dificultad_red = 3
-# nuevo_bloque.minar_bloque(dificultad_red)
-# print("Bloque Minado exitosamente!")
-# print("Nonce ganador:", nuevo_bloque.nonce)
-# print("Hash resultante:", nuevo_bloque.hash)
+nuevo_bloque = BloqueMinado(1, {"monto": 50}, "0000abc")
+dificultad_red = 3
+nuevo_bloque.minar_bloque(dificultad_red)
+print("Bloque Minado exitosamente!")
+print("Nonce ganador:", nuevo_bloque.nonce)
+print("Hash resultante:", nuevo_bloque.hash)
